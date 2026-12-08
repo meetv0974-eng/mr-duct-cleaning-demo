@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mr Duct Cleaning - Quote Assistant Demo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#eef3f8;color:#172033}
+header{background:#102d46;color:white;padding:22px;text-align:center}
+header h1{margin:0;font-size:25px}
+header p{margin:8px 0 0;color:#d6e8f5}
+.container{max-width:760px;margin:35px auto;padding:15px}
+.card{background:white;border-radius:16px;overflow:hidden;box-shadow:0 8px 28px #102d4615}
+.top{padding:20px;background:#f7fafc;border-bottom:1px solid #e5eaf0}
+.status{color:#16834c;font-size:13px}
+.chat{padding:22px;min-height:260px}
+.bot{background:#edf3f8;padding:14px;border-radius:12px;margin:10px 0;max-width:90%;line-height:1.5}
+.user{background:#dceeff;padding:13px;border-radius:12px;margin:10px 0 10px auto;max-width:90%;line-height:1.5}
+.controls{padding:18px;border-top:1px solid #e5eaf0}
+button{background:#1266a5;color:white;border:0;padding:12px 17px;border-radius:9px;cursor:pointer;margin:5px 5px 5px 0;font-size:14px}
+button:hover{background:#084c80}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #ccd6e0;border-radius:8px;font-size:15px}
+label{font-size:14px;font-weight:bold}
+.hidden{display:none}
+.small{font-size:12px;color:#65758a}
+footer{text-align:center;color:#65758a;font-size:12px;padding:18px}
+</style>
+</head>
+<body>
+<header>
+<h1>Mr Duct Cleaning</h1>
+<p>AI Quote Assistant · Melbourne</p>
+</header>
+
+<div class="container">
+<div class="card">
+<div class="top">
+<strong>Customer Support Assistant</strong><br>
+<span class="status">● Demo assistant available</span>
+</div>
+
+<div class="chat" id="chat">
+<div class="bot">
+Hello! 👋 Welcome to Mr Duct Cleaning.<br><br>
+I can help you request a cleaning quote. What service are you looking for?
+</div>
+<div id="choices">
+<button onclick="chooseService('Duct Cleaning')">Duct Cleaning</button>
+<button onclick="chooseService('Duct Repair')">Duct Repair</button>
+<button onclick="chooseService('Duct Replacement')">Duct Replacement</button>
+<button onclick="chooseService('Not Sure')">Not Sure</button>
+</div>
+</div>
+
+<div class="controls hidden" id="formArea">
+<h3>Request Your Free Quote</h3>
+<form id="leadForm">
+<label>Property type</label>
+<select id="property" required>
+<option value="">Select property</option>
+<option>House</option>
+<option>Apartment</option>
+<option>Commercial property</option>
+</select>
+
+<label>Melbourne suburb / postcode</label>
+<input id="suburb" required placeholder="e.g. Dandenong 3175">
+
+<label>System type</label>
+<select id="system" required>
+<option value="">Select system</option>
+<option>Ducted heating</option>
+<option>Ducted air conditioning</option>
+<option>Both</option>
+<option>Not sure</option>
+</select>
+
+<label>Your full name</label>
+<input id="name" required placeholder="Full name">
+
+<label>Phone number</label>
+<input id="phone" required type="tel" placeholder="+61...">
+
+<label>Email address</label>
+<input id="email" required type="email" placeholder="you@example.com">
+
+<label>Additional details</label>
+<textarea id="details" rows="3" placeholder="Tell us more about your requirements"></textarea>
+
+<button type="submit">Submit Demo Enquiry</button>
+</form>
+</div>
+
+<div class="controls hidden" id="result">
+<h3>Enquiry Summary</h3>
+<div id="summary"></div>
+<button onclick="downloadLead()">Download Lead CSV</button>
+<button onclick="location.reload()">New Enquiry</button>
+</div>
+</div>
+<footer>
+Independent demonstration concept · Not an official company website<br>
+This demo does not send enquiries to the real company.
+</footer>
+</div>
+
+<script>
+let selectedService = "";
+
+function addMessage(text, type) {
+ const div = document.createElement("div");
+ div.className = type;
+ div.textContent = text;
+ document.getElementById("chat").appendChild(div);
+}
+
+function chooseService(service) {
+ selectedService = service;
+ addMessage(service, "user");
+ document.getElementById("choices").classList.add("hidden");
+ addMessage("Great! Please provide your property and contact details below. We will prepare your sample quote enquiry.", "bot");
+ document.getElementById("formArea").classList.remove("hidden");
+}
+
+let savedLead = {};
+
+document.getElementById("leadForm").addEventListener("submit", function(e) {
+ e.preventDefault();
+
+ savedLead = {
+  service: selectedService,
+  property: document.getElementById("property").value,
+  suburb: document.getElementById("suburb").value,
+  system: document.getElementById("system").value,
+  name: document.getElementById("name").value,
+  phone: document.getElementById("phone").value,
+  email: document.getElementById("email").value,
+  details: document.getElementById("details").value,
+  date: new Date().toLocaleString()
+ };
+
+ document.getElementById("formArea").classList.add("hidden");
+ document.getElementById("result").classList.remove("hidden");
+
+ document.getElementById("summary").innerHTML = "";
+ Object.entries(savedLead).forEach(([key,value]) => {
+  const row = document.createElement("p");
+  const strong = document.createElement("strong");
+  strong.textContent = key + ": ";
+  row.appendChild(strong);
+  row.appendChild(document.createTextNode(value));
+  document.getElementById("summary").appendChild(row);
+ });
+
+ addMessage("Thank you! Your demo enquiry has been prepared successfully.", "bot");
+});
+
+function downloadLead() {
+ const rows = [
+  ["Service","Property","Suburb","System","Name","Phone","Email","Details","Date"],
+  Object.values(savedLead)
+ ];
+ const csv = rows.map(row => row.map(value =>
+  '"' + String(value).replace(/"/g,'""') + '"'
+ ).join(",")).join("\n");
+
+ const blob = new Blob([csv], {type:"text/csv"});
+ const link = document.createElement("a");
+ link.href = URL.createObjectURL(blob);
+ link.download = "duct-cleaning-demo-lead.csv";
+ link.click();
+ URL.revokeObjectURL(link.href);
+}
+</script>
+</body>
+</html>
