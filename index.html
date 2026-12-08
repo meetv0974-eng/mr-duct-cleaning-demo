@@ -141,6 +141,15 @@ document.getElementById("leadForm").addEventListener("submit", function(e) {
   date: new Date().toLocaleString()
  };
 
+fetch("https://script.google.com/macros/s/AKfycbx4SpGZvlDiy5S1jiZpIA95FJ_8TtpIKL5DwxttnuD3vy8Nfb1KjFCxpcFfViGNoedU/exec", {
+  method: "POST",
+  mode: "no-cors",
+  headers: {
+    "Content-Type": "text/plain;charset=utf-8"
+  },
+  body: JSON.stringify(savedLead)
+});
+
  document.getElementById("formArea").classList.add("hidden");
  document.getElementById("result").classList.remove("hidden");
 
